@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EWSkills Sync — Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <div class="brand">
+        <img src="../assets/icon48.png" alt="EWSkills Sync" class="logo" />
+        <div>
+          <h1>EWSkills Sync Settings</h1>
+          <p>Turn your solved EWskills challenges into an interviewer-ready GitHub portfolio.</p>
+        </div>
+      </div>
+      <a id="open-repo-header" href="#" target="_blank" rel="noopener noreferrer" class="secondary-btn" hidden>
+        Open Portfolio Repo &#8599;
+      </a>
+    </header>
+
+    <section class="card">
+      <h2>1. GitHub Authentication</h2>
+      <p class="helper">
+        Create a GitHub Personal Access Token with <code>repo</code> scope (or a fine-grained token with
+        <strong>Contents: Read and write</strong>) so the extension can commit solutions on your behalf.
+        <a href="https://github.com/settings/tokens/new?scopes=repo&description=EWSkills%20Sync" target="_blank" rel="noopener noreferrer">
+          Generate Classic Token on GitHub &#8599;
+        </a>
+      </p>
+
+      <div class="field-row">
+        <div class="input-group">
+          <label for="github-token">Personal Access Token</label>
+          <div class="token-wrap">
+            <input type="password" id="github-token" placeholder="ghp_... or github_pat_..." autocomplete="off" />
+            <button type="button" id="toggle-token-btn" class="ghost-btn">Show</button>
+          </div>
+        </div>
+        <button type="button" id="verify-token-btn" class="primary-btn align-end">Verify Token</button>
+      </div>
+
+      <div id="user-badge" class="user-badge" hidden>
+        <img id="user-avatar" src="" alt="GitHub avatar" />
+        <div>
+          <strong id="user-name">@username</strong>
+          <span class="badge-sub">Connected to GitHub</span>
+        </div>
+      </div>
+      <p id="auth-status" class="status-msg" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2>2. Portfolio Repository</h2>
+      <p class="helper">
+        Choose an existing repository or create a new <strong>public</strong> repository so active interviewers can review your solutions and progress table.
+      </p>
+
+      <div class="grid-2">
+        <div class="input-group">
+          <label for="repo-select">Select Existing Repository</label>
+          <select id="repo-select">
+            <option value="">-- Verify token to load repositories --</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="repo-name">Target Repository Name</label>
+          <input type="text" id="repo-name" placeholder="ewskills-solutions" />
+        </div>
+      </div>
+
+      <div class="create-repo-bar">
+        <label class="checkbox-label">
+          <input type="checkbox" id="new-repo-private" />
+          <span>Create as private repository (uncheck for public interviewer portfolio)</span>
+        </label>
+        <button type="button" id="create-repo-btn" class="secondary-btn">Create New Repository</button>
+      </div>
+
+      <div class="input-group branch-field">
+        <label for="branch-name">Target Branch</label>
+        <input type="text" id="branch-name" placeholder="main" />
+      </div>
+      <p id="repo-status" class="status-msg" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2>3. Commit &amp; Portfolio Preferences</h2>
+
+      <div class="prefs-list">
+        <label class="checkbox-label">
+          <input type="checkbox" id="auto-sync" />
+          <span><strong>Auto-commit on pass</strong> — automatically push when EWskills reports all tests passed</span>
+        </label>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="include-readme" />
+          <span><strong>Include problem README.md</strong> — save problem description, difficulty, and link alongside code</span>
+        </label>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="include-testbench" />
+          <span><strong>Include Verilog testbench</strong> — save <code>testbench.v</code> when present on Verilog tasks</span>
+        </label>
+      </div>
+
+      <div class="grid-2 mt-14">
+        <div class="input-group">
+          <label for="folder-layout">Folder Organization</label>
+          <select id="folder-layout">
+            <option value="track-problem">By Track / Problem (e.g. embedded-c/0087-set-or-clear.../)</option>
+            <option value="flat">Flat Problem Folders (e.g. 0087-set-or-clear.../ )</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="commit-template">Commit Message Template</label>
+          <input type="text" id="commit-template" />
+          <span class="micro-hint">Placeholders: <code>{track}</code>, <code>{title}</code>, <code>{id}</code>, <code>{difficulty}</code>, <code>{language}</code></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="save-bar">
+      <button type="button" id="save-settings-btn" class="primary-btn large">Save Settings</button>
+      <span id="save-status" class="status-msg inline" hidden></span>
+    </div>
+
+    <section class="card maintenance">
+      <h2>Maintenance</h2>
+      <div class="maint-actions">
+        <button type="button" id="rebuild-readme-btn" class="secondary-btn">Rebuild Root Portfolio README.md</button>
+        <button type="button" id="clear-cache-btn" class="danger-btn">Clear Local Sync Cache</button>
+      </div>
+      <p id="maint-status" class="status-msg" hidden></p>
+    </section>
+  </main>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

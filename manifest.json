@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "EWSkills Sync - GitHub Portfolio Tracker",
+  "version": "1.0.0",
+  "description": "Automatically sync your solved EWskills embedded systems, firmware, and Verilog challenges to GitHub as an interviewer-ready portfolio.",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://www.ewskills.com/*",
+    "https://ewskills.com/*",
+    "https://api.github.com/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "EWSkills Sync",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "32": "assets/icon32.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "assets/icon16.png",
+    "32": "assets/icon32.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.ewskills.com/*",
+        "https://ewskills.com/*"
+      ],
+      "js": [
+        "content/page-bridge.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.ewskills.com/*",
+        "https://ewskills.com/*"
+      ],
+      "js": [
+        "content/ewskills-content.js"
+      ],
+      "css": [
+        "content/ewskills-overlay.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

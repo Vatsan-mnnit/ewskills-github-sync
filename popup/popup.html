@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EWSkills Sync</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="../assets/icon32.png" alt="EWSkills Sync" class="logo" />
+        <div>
+          <h1>EWSkills Sync</h1>
+          <p class="subtitle">GitHub Portfolio Tracker</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="copy-repo-btn" class="ghost-btn" title="Copy GitHub portfolio URL for interviewers" hidden>
+          Copy URL
+        </button>
+        <button id="open-options-btn" class="icon-btn" title="Settings &amp; GitHub Setup">
+          &#9881;
+        </button>
+      </div>
+    </header>
+
+    <section id="setup-banner" class="card banner-warn" hidden>
+      <div class="banner-text">
+        <strong>Connect GitHub to start syncing</strong>
+        <p>Link a Personal Access Token and repository so interviewers can view your solved EWskills problems.</p>
+      </div>
+      <button id="setup-now-btn" class="primary-btn">Setup GitHub</button>
+    </section>
+
+    <section id="repo-bar" class="repo-bar" hidden>
+      <a id="repo-link" href="#" target="_blank" rel="noopener noreferrer" class="repo-pill">
+        <span class="dot-online"></span>
+        <span id="repo-label">owner/repo</span>
+        <span aria-hidden="true">&#8599;</span>
+      </a>
+      <label class="toggle-wrap" title="Automatically commit when a solution passes">
+        <input type="checkbox" id="autosync-toggle" />
+        <span>Auto-sync</span>
+      </label>
+    </section>
+
+    <section id="active-task-card" class="card task-card" hidden>
+      <div class="card-head">
+        <span class="section-label">Active Challenge</span>
+        <span id="task-sync-badge" class="pill pill-idle">Not Synced</span>
+      </div>
+      <h2 id="task-title" class="task-title">Loading...</h2>
+      <div class="task-meta">
+        <span id="task-track" class="meta-chip">Track</span>
+        <span id="task-difficulty" class="meta-chip">Difficulty</span>
+        <span id="task-language" class="meta-chip">Language</span>
+      </div>
+      <div class="task-actions">
+        <button id="commit-now-btn" class="primary-btn">Commit Solution to GitHub</button>
+        <a id="task-github-link" href="#" target="_blank" rel="noopener noreferrer" class="secondary-btn" hidden>
+          View File &#8599;
+        </a>
+      </div>
+      <p id="task-feedback" class="feedback" hidden></p>
+    </section>
+
+    <section id="non-task-card" class="card muted-card" hidden>
+      <p class="muted-text">
+        Open any coding challenge on
+        <a href="https://www.ewskills.com/embedded-c" target="_blank" rel="noopener noreferrer">ewskills.com</a>
+        to commit solutions directly to GitHub.
+      </p>
+    </section>
+
+    <section class="card stats-card">
+      <div class="stats-top">
+        <div>
+          <span class="section-label">Portfolio Progress</span>
+          <div class="total-row">
+            <span id="total-solved" class="total-number">0</span>
+            <span class="total-unit">problems synced</span>
+          </div>
+        </div>
+        <div class="diff-grid">
+          <div class="diff-box easy">
+            <span id="easy-count" class="diff-val">0</span>
+            <span class="diff-name">Easy</span>
+          </div>
+          <div class="diff-box medium">
+            <span id="medium-count" class="diff-val">0</span>
+            <span class="diff-name">Med</span>
+          </div>
+          <div class="diff-box hard">
+            <span id="hard-count" class="diff-val">0</span>
+            <span class="diff-name">Hard</span>
+          </div>
+        </div>
+      </div>
+      <div id="track-chips" class="track-chips"></div>
+    </section>
+
+    <section class="card history-card">
+      <div class="card-head">
+        <span class="section-label">Recent Commits</span>
+      </div>
+      <ul id="history-list" class="history-list"></ul>
+      <p id="empty-history" class="muted-text">No commits yet. Solve a problem and push your first solution!</p>
+    </section>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
