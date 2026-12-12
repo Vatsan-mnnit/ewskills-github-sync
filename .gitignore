@@ -6,3 +6,4 @@ desktop.ini
 *.pem
 .env
 node_modules/
+dist/
