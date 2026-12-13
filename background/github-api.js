@@ -24,6 +24,7 @@ function fromBase64Utf8(b64) {
 
 async function githubFetch(token, path, options = {}) {
   const res = await fetch(`${GITHUB_API}${path}`, {
+    cache: 'no-store',
     ...options,
     headers: {
       Accept: 'application/vnd.github+json',

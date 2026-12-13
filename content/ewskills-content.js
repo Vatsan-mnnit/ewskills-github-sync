@@ -248,9 +248,10 @@
   }
 
   function extractDomMonacoFallback() {
-    const editorRoot =
-      document.querySelector('[dusk="task-code-editor"] .monaco-editor') ||
-      document.querySelector('.monaco-editor');
+    const editors = Array.from(
+      document.querySelectorAll('[dusk="task-code-editor"] .monaco-editor, .monaco-editor')
+    ).filter((el) => el.isConnected);
+    const editorRoot = editors[0];
     if (!editorRoot) return '';
     const lineNodes = editorRoot.querySelectorAll('.view-lines .view-line');
     if (!lineNodes.length) return '';
@@ -258,7 +259,7 @@
     const lines = Array.from(lineNodes)
       .map((el) => ({
         top: parseFloat(el.style.top || '0') || 0,
-        text: (el.textContent || '').replace(/\u00a0/g, ' ')
+        text: (el.textContent || '').replace(/\u00a0/g, ' ').replace(/\u200b/g, '')
       }))
       .sort((a, b) => a.top - b.top)
       .map((item) => item.text);

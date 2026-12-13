@@ -24,50 +24,149 @@
     }
   }
 
-  function extractMonacoState() {
-    const monacoRef = window.monaco;
-    if (!monacoRef?.editor) {
-      return { available: false, code: null, languageId: null };
+  function getMonacoRef() {
+    if (window.monaco?.editor) return window.monaco;
+    if (typeof window.require === 'function') {
+      try {
+        const mod = window.require('vs/editor/editor.api');
+        if (mod?.editor) return mod;
+      } catch {
+        // Ignore AMD lookup failure
+      }
     }
+    return null;
+  }
 
-    try {
-      const models = monacoRef.editor.getModels?.() || [];
-      const editors = monacoRef.editor.getEditors?.() || [];
+  function extractFromVueComponent(startEl) {
+    let node = startEl;
+    for (let depth = 0; node && depth < 10; depth += 1, node = node.parentElement) {
+      const comp = node.__vueParentComponent;
+      if (!comp) continue;
 
-      let primaryModel = null;
-      if (editors.length > 0) {
-        // Prefer an editable model or the first model attached to the main task code editor
+      const candidates = [comp.exposed, comp.setupState, comp.ctx, comp.props].filter(Boolean);
+      for (const bag of candidates) {
+        // Direct Monaco editor instance or ref to editor instance
+        for (const key of ['editor', 'editorRef', 'monacoEditor', 'instance']) {
+          const raw = bag[key];
+          const ed = raw && typeof raw === 'object' && 'value' in raw ? raw.value : raw;
+          if (ed && typeof ed.getValue === 'function') {
+            const val = ed.getValue();
+            if (typeof val === 'string') {
+              return {
+                available: true,
+                code: val,
+                languageId: ed.getModel?.()?.getLanguageId?.() ?? null,
+                source: `vue-${key}`
+              };
+            }
+          }
+          if (ed && typeof ed.getModel === 'function') {
+            const m = ed.getModel();
+            if (m && typeof m.getValue === 'function') {
+              return {
+                available: true,
+                code: m.getValue(),
+                languageId: m.getLanguageId?.() ?? null,
+                source: `vue-${key}-model`
+              };
+            }
+          }
+        }
+
+        // Fallback to Vue modelValue / value prop or state
+        for (const key of ['value', 'modelValue', 'code']) {
+          const raw = bag[key];
+          const val = raw && typeof raw === 'object' && 'value' in raw ? raw.value : raw;
+          if (typeof val === 'string' && val.length > 0) {
+            return {
+              available: true,
+              code: val,
+              languageId: null,
+              source: `vue-prop-${key}`
+            };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function extractMonacoState() {
+    const liveEditorEl =
+      document.querySelector('[dusk="task-code-editor"] .monaco-editor[data-uri]') ||
+      document.querySelector('[dusk="task-code-editor"] .monaco-editor') ||
+      document.querySelector('.monaco-editor[data-uri]');
+    const liveUri = liveEditorEl?.getAttribute('data-uri') || null;
+
+    const monacoRef = getMonacoRef();
+    if (monacoRef?.editor) {
+      try {
+        const models = monacoRef.editor.getModels?.() || [];
+        const editors = monacoRef.editor.getEditors?.() || [];
+
+        let primaryModel = null;
+        let source = null;
+
+        // 1. Prefer a LIVE connected editor inside [dusk="task-code-editor"] matching liveUri
         for (const ed of editors) {
           const dom = ed.getDomNode?.();
           const model = ed.getModel?.();
-          if (!model) continue;
-          const inCodeEditor = dom?.closest?.('[dusk="task-code-editor"]');
-          if (inCodeEditor) {
+          if (!dom?.isConnected || !model) continue;
+          if (!dom.closest?.('[dusk="task-code-editor"]')) continue;
+          if (!liveUri || model.uri?.toString?.() === liveUri) {
             primaryModel = model;
+            source = 'monaco-connected-editor';
             break;
           }
         }
+
+        // 2. Any live connected editor inside [dusk="task-code-editor"]
         if (!primaryModel) {
-          primaryModel = editors[0]?.getModel?.() || null;
+          for (const ed of editors) {
+            const dom = ed.getDomNode?.();
+            const model = ed.getModel?.();
+            if (!dom?.isConnected || !model) continue;
+            if (dom.closest?.('[dusk="task-code-editor"]')) {
+              primaryModel = model;
+              source = 'monaco-connected-task-editor';
+              break;
+            }
+          }
         }
-      }
 
-      if (!primaryModel && models.length > 0) {
-        primaryModel = models.find((m) => !String(m.uri || '').includes('testbench')) || models[0];
-      }
+        // 3. Exact URI match in models list
+        if (!primaryModel && liveUri) {
+          primaryModel = models.find((m) => m.uri?.toString?.() === liveUri) || null;
+          if (primaryModel) source = 'monaco-uri-model';
+        }
 
-      if (!primaryModel) {
-        return { available: true, code: null, languageId: null };
-      }
+        // 4. Newest non-testbench model (Monaco appends newer models at the end)
+        if (!primaryModel && models.length > 0) {
+          primaryModel =
+            [...models].reverse().find((m) => !String(m.uri || '').includes('testbench')) ||
+            models[models.length - 1];
+          if (primaryModel) source = 'monaco-latest-model';
+        }
 
-      return {
-        available: true,
-        code: primaryModel.getValue?.() ?? null,
-        languageId: primaryModel.getLanguageId?.() ?? null
-      };
-    } catch {
-      return { available: false, code: null, languageId: null };
+        if (primaryModel) {
+          return {
+            available: true,
+            code: primaryModel.getValue?.() ?? null,
+            languageId: primaryModel.getLanguageId?.() ?? null,
+            source
+          };
+        }
+      } catch {
+        // Fall through to Vue component extraction
+      }
     }
+
+    if (liveEditorEl) {
+      const vueResult = extractFromVueComponent(liveEditorEl);
+      if (vueResult) return vueResult;
+    }
+
+    return { available: false, code: null, languageId: null, source: 'unavailable' };
   }
 
   function isRelevantSubmissionUrl(urlString) {
